@@ -4,19 +4,13 @@ on:
     branches: [ image-check ]
 
 jobs:
-  look-inside:
+  docker-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright/python:v1.65.1-noble
+    timeout-minutes: 15
     steps:
-      - name: Show the operating system
-        run: cat /etc/os-release
-      - name: Show Python version
-        run: python3 --version
-      - name: Show installed Python packages
-        run: pip3 list
-      - name: Show browsers folder variable
-        run: echo "$PLAYWRIGHT_BROWSERS_PATH"
-      - name: List browsers folder
-        run: ls /ms-playwright
+      - name: Get the code
+        uses: actions/checkout@v6
+      - name: Build the image
+        run: docker build -t toolshop-tests .
+      - name: Run the tests in a container
+        run: docker run --rm toolshop-tests
